@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port Virtual Game · Team Workbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  :root{--wrap:1180px}
+  .hero{padding-bottom:84px}
+  .hero-title{color:var(--white);font-family:'Sora',Arial,sans-serif;font-size:22px;font-weight:700;margin:0}
+  .hero-sub{color:#C9D6EA;font-size:13px;margin:2px 0 0}
+  .titlebox{display:flex;align-items:center;gap:16px}
+  main{margin-top:-60px}
+  .teambar{display:grid;grid-template-columns:180px 1fr 1fr 1fr;gap:14px;align-items:end;background:var(--white);border-radius:20px;box-shadow:var(--shadow);padding:20px 24px;margin-bottom:18px}
+  .teambar .field{margin:0}
+  .save-state{font-size:12px;color:var(--muted);grid-column:1/-1;margin-top:-4px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .tab{font:inherit;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:var(--white);color:var(--navy);border-radius:12px;padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .tab .n{font-family:'Sora',Arial,sans-serif;background:var(--blue);color:#fff;border-radius:8px;padding:2px 7px;font-size:12px}
+  .tab.on{border-color:var(--blue);background:#EEF4FC}
+  .tab.locked{opacity:.55}
+  .tab .st{font-size:11px;font-weight:800}
+  .pane{display:none}
+  .pane.on{display:block;animation:in .3s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .sec{margin:0 0 26px}
+  .sec h3{margin-bottom:6px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g6{grid-template-columns:repeat(6,1fr)}
+  .tw{overflow-x:auto;border:1.5px solid var(--line);border-radius:16px}
+  table.t{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+  table.t th{background:var(--panel);color:var(--navy);text-align:left;font-size:12px;font-weight:800;letter-spacing:.03em;padding:10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+  table.t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.t tr:last-child td{border-bottom:0}
+  table.t input,table.t select,table.t textarea{padding:8px 9px;font-size:14px;border-radius:10px}
+  table.t textarea{min-height:42px}
+  .out{font-family:'Sora',Arial,sans-serif;font-weight:700;color:var(--navy);font-size:16px;white-space:nowrap}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .kpi{background:var(--panel);border-radius:16px;padding:14px 16px}
+  .kpi b{display:block;font-family:'Sora',Arial,sans-serif;font-size:22px;color:var(--navy)}
+  .kpi span{font-size:12px;color:var(--muted);font-weight:600}
+  .cont{border:1.5px solid var(--line);border-radius:16px;padding:16px}
+  .cont h3{display:flex;justify-content:space-between;align-items:center}
+  .row-del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:6px}
+  .row-del:hover{color:var(--err)}
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding-top:20px;border-top:1.5px solid var(--line)}
+  .locked-box{text-align:center;padding:40px 10px}
+  .locked-box .clock{font-family:'Sora',Arial,sans-serif;font-size:28px;color:var(--navy);margin:8px 0}
+  .unit{font-size:12px;color:var(--muted);font-weight:600}
+  @media (max-width:900px){.teambar{grid-template-columns:1fr 1fr}.g4,.g6{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}}
+  @media (max-width:560px){.teambar,.g2{grid-template-columns:1fr}}
+  @media print{
+    body{background:#fff;font-size:11px}
+    .hero,.tabs,.actions,.teambar .save-state,footer,.row-del,.add-row{display:none!important}
+    main{margin:0;max-width:none;padding:0}
+    .card{box-shadow:none;padding:0}
+    .teambar{box-shadow:none;border:1px solid var(--line);padding:10px;margin-bottom:10px}
+    .pane{display:none!important} .pane.on{display:block!important;animation:none}
+    .print-head{display:block!important}
+    input,select,textarea{border:1px solid #ccc!important;box-shadow:none!important}
+    textarea{min-height:0!important}
+    table.t{min-width:0}
+    .tw{overflow:visible}
+  }
+  .print-head{display:none;margin-bottom:8px}
+  .example{margin:-10px 0 24px;border:1.5px dashed #9FC3DD;border-radius:14px;background:#F4F9FD}
+  .example summary{cursor:pointer;padding:12px 16px;font-weight:700;color:#164194;list-style:none}
+  .example summary::before{content:'💡 '}
+  .example[open] summary{border-bottom:1px dashed #9FC3DD}
+  .ex-body{padding:12px 16px 14px;font-size:14px;line-height:1.55}
+  .ex-body p{margin:0 0 10px}
+  .ex-note{background:#FFF3DE;border-radius:10px;padding:8px 12px;color:#5C3D00}
+  .ex-t{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:13px;background:#fff}
+  .ex-t th{background:#DCEAF7;color:#0B2D63;text-align:left;padding:6px 9px}
+  .ex-t td{border-top:1px solid #E3ECF5;padding:6px 9px}
+  @media print{.example{display:none}}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;background:var(--panel);border-radius:14px;padding:14px 16px;font-size:14px}
+  .checks label{display:flex;gap:10px;align-items:center;cursor:pointer}
+  .checks input{width:18px;height:18px;accent-color:#164194}
+  .statement{background:#0B2D63;color:#fff;border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.6}
+  .statement b{color:#F9B233}
+  .mname{font-weight:700;color:var(--navy)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="titlebox">
+      <a class="logo" href="index.html"><img src="assets/pvg-logo.jpg" alt="Port Virtual Game"></a>
+      <div><p class="eyebrow">Pilot 261214PVG</p><p class="hero-title">Team Workbook</p><p class="hero-sub">Fill in each challenge online, submit it, then upload its PDF to the same challenge in Port Virtual Game.</p></div>
+    </div>
+    <div class="powered"><span>Powered by</span><img src="assets/ee-logo.jpg" alt="Escola Europea – Intermodal Transport"></div>
+  </div>
+</header>
+
+<main>
+  <div class="teambar" id="teambar">
+    <div class="field"><label class="f" for="team">Team</label><select id="team" data-keep="1"><option value="">Choose…</option></select></div>
+    <div class="field"><label class="f" for="members">Team members</label><input type="text" id="members" data-keep="1" placeholder="Names, separated by commas"></div>
+    <div class="field"><label class="f" for="by">Submitted by</label><input type="text" id="by" data-keep="1" placeholder="Your full name"></div>
+    <div class="field"><label class="f" for="byemail">Your email</label><input type="email" id="byemail" data-keep="1" placeholder="you@example.com"></div>
+    <p class="save-state" id="savestate">Your work is saved automatically in this browser.</p>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Challenges"></nav>
+
+  <div class="card">
+    <div class="print-head" id="printhead"></div>
+
+    <!-- ============ 1.1 ============ -->
+    <section class="pane" data-tab="1.1" data-title="Market selection and risks">
+      <div class="sec"><p class="eyebrow">Challenge 1.1 · 20 Mercators · open until Monday 19:15 · aim to finish by 17:00</p><h2>Export market <em>decision matrix</em></h2>
+        <p class="hint">Compare Morocco (Tangier), Tunisia (Ben Arous) and Türkiye (Izmir) using the market evidence sheet of the case. Score each market from 1 to 5 for every criterion; weighted scores and ranking calculate automatically.</p></div>
+      <details class="example"><summary>Lost? See a worked example (different case)</summary><div class="ex-body"><p class="ex-note">Example only: a different client, <b>TerraBikes</b> (Valencia), shipping 300 bicycle gear sets to Portugal, Italy or Greece. Same method, different data. Do not copy its figures: use the NovaWash case.</p><p><b>Scoring rule.</b> Cost: cheapest = 5, one point less for every extra 10%. Time: fastest = 5, one point less for every 2 extra days. Predictability: from sailings and document certainty. Potential: from the case table.</p><div class="tw"><table class="ex-t"><thead><tr><th>Market</th><th>Cost</th><th>Time</th><th>Predict.</th><th>Potential</th><th>Weighted / 5</th></tr></thead><tbody><tr><td>Portugal · Porto</td><td>5 (€1,500)</td><td>5 (3 days)</td><td>4</td><td>2</td><td>4.00</td></tr><tr><td>Italy · Genoa</td><td>4 (€1,620)</td><td>4 (5 days)</td><td>4</td><td>4</td><td>4.00</td></tr><tr><td>Greece · Piraeus</td><td>3 (€1,800)</td><td>3 (7 days)</td><td>3</td><td>5</td><td>3.50</td></tr></tbody></table></div><p><b>Evidence (one market).</b> Porto: strengths, fastest and cheapest. Weakness, small market. Main risk: truck strike at the border. Mitigation: book a sea alternative.</p><div class="tw"><table class="ex-t"><thead><tr><th>Risk</th><th>P</th><th>I</th><th>Rating</th><th>Action</th><th>Owner</th></tr></thead><tbody><tr><td>Distributor not ready to clear imports</td><td>2</td><td>3</td><td>6 · priority</td><td>Confirm the customs broker before booking</td><td>Sales manager</td></tr></tbody></table></div><p><b>Tie?</b> Explain which criterion matters more for a first shipment and choose. <b>Recommendation:</b> “Porto first: on time with margin and under budget; Genoa as fallback for growth.”</p></div></details>
+
+      <div class="sec"><h3>Rating scale</h3>
+        <div class="tw"><table class="t"><thead><tr><th>Rating</th><th>Meaning</th><th>Use when…</th><th>Evidence expectation</th></tr></thead><tbody>
+          <tr><td class="out">1</td><td>Very poor</td><td>Major limitations or unacceptable risk</td><td>Specific weakness identified</td></tr>
+          <tr><td class="out">2</td><td>Poor</td><td>More weaknesses than strengths</td><td>At least one concrete limitation</td></tr>
+          <tr><td class="out">3</td><td>Acceptable</td><td>Viable but with clear trade-offs</td><td>Balanced evidence</td></tr>
+          <tr><td class="out">4</td><td>Good</td><td>Strong option with manageable limitations</td><td>Two supporting facts</td></tr>
+          <tr><td class="out">5</td><td>Excellent</td><td>Leading option with clear advantage</td><td>Strong and specific evidence</td></tr>
+        </tbody></table></div>
+      </div>
+
+      <div class="sec"><h3>Weights</h3>
+        <div class="grid g4">
+          <div class="field"><label class="f">Cost (%)</label><input type="number" min="0" max="100" class="w" data-k="w_cost" data-label="Weight cost (%)" value="25"></div>
+          <div class="field"><label class="f">Time (%)</label><input type="number" min="0" max="100" class="w" data-k="w_time" data-label="Weight time (%)" value="25"></div>
+          <div class="field"><label class="f">Predictability (%)</label><input type="number" min="0" max="100" class="w" data-k="w_pred" data-label="Weight predictability (%)" value="25"></div>
+          <div class="field"><label class="f">Commercial potential (%)</label><input type="number" min="0" max="100" class="w" data-k="w_pot" data-label="Weight commercial potential (%)" value="25"></div>
+        </div>
+        <p class="hint" style="margin-top:6px">Total: <b id="wtotal">100</b>% <span id="wwarn"></span> · Keep 25% each unless your teacher authorises a change.</p>
+        <div class="field"><label class="f">Scoring rules you used</label><textarea data-k="rules" data-label="Scoring rules" placeholder="Example: cost: cheapest = 5, each extra 10% = one point less. Commercial potential: as in the case table."></textarea></div>
+      </div>
+
+      <div class="sec"><h3>Weighted decision matrix</h3>
+        <div class="tw"><table class="t" id="matrix"><thead><tr><th>Market</th><th>Cost</th><th>Time</th><th>Predictability</th><th>Potential</th><th>Weighted / 5</th><th>Score / 100</th><th>Rank</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="sec"><h3>Market evidence</h3>
+        <p class="hint">Record short evidence for your scores: strengths, weaknesses, main risk and mitigation for each market.</p>
+        <div class="tw"><table class="t" id="evidence"><thead><tr><th>Market</th><th>Key strengths</th><th>Key weaknesses</th><th>Main risk</th><th>Mitigation action</th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="sec"><h3>Risk register · selected market <span class="unit">(at least 3 risks)</span></h3>
+        <div class="tw"><table class="t" id="risks"><thead><tr><th>Market</th><th>Risk</th><th>P (1–3)</th><th>I (1–3)</th><th>Rating</th><th>Priority</th><th>Action</th><th>Owner</th><th></th></tr></thead><tbody></tbody></table></div>
+        <button type="button" class="btn soft add-row" data-add="risk" style="margin-top:10px">+ Add risk</button>
+      </div>
+
+      <div class="sec"><h3>Final market recommendation</h3>
+        <p class="hint">Automatic highest score: <b id="autoTop">complete all ratings</b></p>
+        <div class="grid g4">
+          <div class="field"><label class="f">Final selected market</label><select data-k="reco" data-label="Final selected market" class="mkt-select"></select></div>
+          <div class="field"><label class="f">Port / gateway</label><input type="text" data-k="port" data-label="Port / gateway"></div>
+          <div class="field"><label class="f">Fallback market</label><select data-k="fallback" data-label="Fallback market" class="mkt-select"></select></div>
+          <div class="field"><label class="f">Decision confidence</label><select data-k="conf" data-label="Decision confidence"><option value=""></option><option>High</option><option>Medium</option><option>Low</option></select></div>
+        </div>
+        <div class="field"><label class="f">Executive recommendation: why this market creates the best overall value for NovaWash</label><textarea data-k="justif" data-label="Executive recommendation"></textarea></div>
+        <div class="field"><label class="f">Evidence from the matrix: strongest criteria and important trade-offs</label><textarea data-k="evid" data-label="Evidence from the matrix"></textarea></div>
+        <div class="field"><label class="f">Client defence: why NovaWash should accept this market instead of the second-ranked one</label><textarea data-k="defence" data-label="Client defence"></textarea></div>
+        <div class="field"><label class="f">Sources and AI (tool and purpose · one figure you verified · source or formula, or “No AI used”)</label><textarea data-k="ai" data-label="Sources and AI"></textarea></div>
+        <div class="checks">
+          <label><input type="checkbox" data-k="ck1" data-label="Check: weights total 100%"> Weights total 100%</label>
+          <label><input type="checkbox" data-k="ck2" data-label="Check: all markets scored"> All three markets scored for every criterion</label>
+          <label><input type="checkbox" data-k="ck3" data-label="Check: risks with action and owner"> At least three risks with action and owner</label>
+          <label><input type="checkbox" data-k="ck4" data-label="Check: recommendation consistent"> Recommendation consistent with the evidence</label>
+          <label><input type="checkbox" data-k="ck5" data-label="Check: country selected in PVG"> Country selected in Port Virtual Game</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2.1 ============ -->
+    <section class="pane" data-tab="2.1" data-title="FCL load check">
+      <div class="sec"><p class="eyebrow">Challenge 2.1 · 10 Mercators · open until Monday 19:15 · aim to finish by 17:40</p><h2>Check the <em>container</em> load</h2>
+        <p class="hint">Enter the case data; the results update as you type. Check every result yourself before you submit.</p></div>
+      <details class="example"><summary>Lost? See a worked example (different case)</summary><div class="ex-body"><p class="ex-note">Example only: a different client, <b>TerraBikes</b> (Valencia), shipping 300 bicycle gear sets to Portugal, Italy or Greece. Same method, different data. Do not copy its figures: use the NovaWash case.</p><p>Box 50 × 40 × 30 cm, 10 kg · 300 boxes · Euro pallet 120 × 80 cm, 15 cm base, 25 kg tare · 4 boxes per layer, 4 layers.</p><div class="tw"><table class="ex-t"><thead><tr><th>Step</th><th>Calculation</th><th>Result</th></tr></thead><tbody><tr><td>Boxes per pallet</td><td>4 × 4</td><td>16</td></tr><tr><td>Pallets</td><td>300 ÷ 16 = 18.75 → round up</td><td>19</td></tr><tr><td>Loaded height</td><td>4 × 30 + 15</td><td>135 cm</td></tr><tr><td>Weight per pallet</td><td>16 × 10 + 25</td><td>185 kg</td></tr><tr><td>Total gross weight</td><td>19 × 185</td><td>3,515 kg</td></tr><tr><td>Volume</td><td>19 × 1.20 × 0.80 × 1.35</td><td>24.624 m³</td></tr></tbody></table></div><p><b>Check each container</b> against positions, payload and door height: a container fits only if all three are OK. Then write why, and how you secure the empty spaces and protect against moisture.</p></div></details>
+      <div class="sec"><h3>Boxes and pallets</h3>
+        <div class="grid g6">
+          <div class="field"><label class="f">Total boxes</label><input type="number" min="0" data-k="boxes" data-label="Total boxes"></div>
+          <div class="field"><label class="f">Box L (cm)</label><input type="number" min="0" data-k="bl" data-label="Box length (cm)"></div>
+          <div class="field"><label class="f">Box W (cm)</label><input type="number" min="0" data-k="bw" data-label="Box width (cm)"></div>
+          <div class="field"><label class="f">Box H (cm)</label><input type="number" min="0" data-k="bh" data-label="Box height (cm)"></div>
+          <div class="field"><label class="f">Box gross (kg)</label><input type="number" min="0" step="0.1" data-k="bkg" data-label="Box gross weight (kg)"></div>
+          <div class="field"><label class="f">Boxes per layer</label><input type="number" min="0" data-k="perlayer" data-label="Boxes per layer"></div>
+          <div class="field"><label class="f">Layers</label><input type="number" min="0" data-k="layers" data-label="Layers"></div>
+          <div class="field"><label class="f">Pallet L (cm)</label><input type="number" min="0" data-k="pl" data-label="Pallet length (cm)"></div>
+          <div class="field"><label class="f">Pallet W (cm)</label><input type="number" min="0" data-k="pw" data-label="Pallet width (cm)"></div>
+          <div class="field"><label class="f">Pallet base H (cm)</label><input type="number" min="0" data-k="pbase" data-label="Pallet base height (cm)"></div>
+          <div class="field"><label class="f">Pallet tare (kg)</label><input type="number" min="0" step="0.1" data-k="ptare" data-label="Pallet tare (kg)"></div>
+        </div>
+      </div>
+      <div class="sec"><h3>Results</h3>
+        <div class="kpis">
+          <div class="kpi"><b id="o_bpp">–</b><span>boxes per pallet</span></div>
+          <div class="kpi"><b id="o_pal">–</b><span>pallets</span></div>
+          <div class="kpi"><b id="o_h">–</b><span>loaded height (cm)</span></div>
+          <div class="kpi"><b id="o_pkg">–</b><span>kg per pallet</span></div>
+          <div class="kpi"><b id="o_kg">–</b><span>total gross (kg)</span></div>
+          <div class="kpi"><b id="o_m3">–</b><span>palletised volume (m³)</span></div>
+        </div>
+      </div>
+      <div class="sec grid g2">
+        <div class="cont"><h3>20-foot dry <span id="v20"></span></h3>
+          <div class="grid g3">
+            <div class="field"><label class="f">Pallet positions</label><input type="number" min="0" data-k="c20pos" data-label="20ft positions"></div>
+            <div class="field"><label class="f">Payload (kg)</label><input type="number" min="0" data-k="c20pay" data-label="20ft payload (kg)"></div>
+            <div class="field"><label class="f">Door height (m)</label><input type="number" min="0" step="0.01" data-k="c20door" data-label="20ft door height (m)"></div>
+          </div><p class="hint" id="d20" style="margin:0"></p></div>
+        <div class="cont"><h3>40-foot dry <span id="v40"></span></h3>
+          <div class="grid g3">
+            <div class="field"><label class="f">Pallet positions</label><input type="number" min="0" data-k="c40pos" data-label="40ft positions"></div>
+            <div class="field"><label class="f">Payload (kg)</label><input type="number" min="0" data-k="c40pay" data-label="40ft payload (kg)"></div>
+            <div class="field"><label class="f">Door height (m)</label><input type="number" min="0" step="0.01" data-k="c40door" data-label="40ft door height (m)"></div>
+          </div><p class="hint" id="d40" style="margin:0"></p></div>
+      </div>
+      <div class="sec">
+        <div class="field"><label class="f">Equipment you choose</label><select data-k="equip" data-label="Equipment chosen"><option value="">Choose…</option><option>20-foot dry</option><option>40-foot dry</option></select></div>
+        <div class="field"><label class="f">Why this equipment</label><textarea data-k="equipwhy" data-label="Equipment justification"></textarea></div>
+        <div class="field"><label class="f">Stowage, securing and moisture protection</label><textarea data-k="stow" data-label="Stowage, securing and moisture protection" placeholder="How pallets are placed, how they are secured, how the cargo is protected from moisture"></textarea></div>
+        <div class="field"><label class="f">Sources and AI</label><textarea data-k="ai" data-label="Sources and AI"></textarea></div>
+      </div>
+    </section>
+
+    <!-- ============ 3.1 ============ -->
+    <section class="pane" data-tab="3.1" data-title="Cost and compliance advisory note">
+      <div class="sec"><p class="eyebrow">Challenge 3.1 · 20 Mercators · open until Monday 19:15</p><h2>Cost and compliance <em>advisory note</em></h2>
+        <p class="hint">Send your requests for quote through SDG Lines and SDG Airlines and paste them here. After 18:15, use the carrier responses in News to complete this technical baseline. This is not yet your final recommendation.</p></div>
+      <details class="example"><summary>Lost? See a worked example (different case)</summary><div class="ex-body"><p class="ex-note">Example only: a different client, <b>TerraBikes</b> (Valencia), shipping 300 bicycle gear sets to Portugal, Italy or Greece. Same method, different data. Do not copy its figures: use the NovaWash case.</p><p><b>Sea RFQ (example wording).</b> “Please quote door to door Valencia → Porto warehouse: bicycle gear sets, non-DG; 19 Euro pallets 120 × 80 × 135 cm, non-stackable; 3,515 kg; 24.624 m³; 1 × 40-foot dry. Collection D0; delivery by D+5. Please include freight, origin and destination charges, surcharges, transit time, cut-offs, validity and exclusions.”</p><div class="tw"><table class="ex-t"><thead><tr><th>Cost item</th><th>EUR</th><th>Paid by (DAP Porto)</th></tr></thead><tbody><tr><td>Collection and origin</td><td>400</td><td>Exporter</td></tr><tr><td>Ocean freight</td><td>800</td><td>Exporter</td></tr><tr><td>Destination and delivery</td><td>300</td><td>Exporter</td></tr><tr><td>Insurance (110% of goods value)</td><td>premium</td><td>Exporter (recommended)</td></tr><tr><td>Import duties and VAT</td><td>—</td><td>Distributor</td></tr></tbody></table></div><p><b>Air chargeable weight.</b> Pallet 120 × 80 × 110 cm, 180 kg gross. Volumetric = 120 × 80 × 110 ÷ 6,000 = 176 kg. Chargeable = the higher = <b>180 kg</b>. At €2.50/kg + €300: 180 × 2.50 + 300 = <b>€750</b>.</p><div class="tw"><table class="ex-t"><thead><tr><th>Document</th><th>Required?</th><th>Prepared by</th><th>Risk if missing</th></tr></thead><tbody><tr><td>Packing list</td><td>Yes</td><td>Exporter</td><td>Physical inspection, delayed release</td></tr></tbody></table></div><p><b>AI audit, how to answer.</b> Example line (not from your list): “The packing list replaces the commercial invoice.” Verdict: <b>Error</b>. Correction: both are needed; the invoice gives the customs value.</p></div></details>
+
+      <div class="sec grid g2">
+        <div class="field"><label class="f">Sea RFQ, as sent in SDG Lines (full shipment)</label><textarea style="min-height:170px" data-k="rfqsea" data-label="Sea RFQ" placeholder="Collection and delivery points · port · cargo description · pallets · kg · m³ · container type · D0 · delivery deadline. Ask for: freight, surcharges, inland legs, validity, transit time, cut-offs, inclusions and exclusions."></textarea></div>
+        <div class="field"><label class="f">Air RFQ, as sent in SDG Airlines (one urgent pallet of 30 kits)</label><textarea style="min-height:170px" data-k="rfqair" data-label="Air RFQ" placeholder="BCN departure · destination airport · collection and delivery · one pallet · external dimensions · gross weight · cargo description · delivery deadline. Ask for: rate per chargeable kg, surcharges or minimums, availability, transit time, cut-offs, inclusions and exclusions."></textarea></div>
+      </div>
+
+      <div class="sec"><h3>1 · Route and transit time</h3>
+        <div class="grid g4">
+          <div class="field"><label class="f">Origin port</label><input type="text" data-k="oport" data-label="Origin port" value="Barcelona"></div>
+          <div class="field"><label class="f">Destination port</label><input type="text" data-k="sdest" data-label="Destination port"></div>
+          <div class="field"><label class="f">Door-to-door transit (days)</label><input type="number" min="0" data-k="sdays" data-label="Sea transit (days)"></div>
+          <div class="field"><label class="f">Inland connection</label><input type="text" data-k="inland" data-label="Inland connection"></div>
+          <div class="field"><label class="f">Container</label><input type="text" data-k="cont" data-label="Container"></div>
+          <div class="field"><label class="f">Loading method</label><input type="text" data-k="loadm" data-label="Loading method"></div>
+          <div class="field"><label class="f">Key assumption</label><input type="text" data-k="assum" data-label="Key assumption"></div>
+          <div class="field"><label class="f">Source used</label><input type="text" data-k="src" data-label="Source used"></div>
+        </div>
+      </div>
+
+      <div class="sec"><h3>2 · Indicative cost breakdown (full shipment by sea)</h3>
+        <div class="tw"><table class="t" id="costs"><thead><tr><th>Cost item</th><th>EUR</th><th>Paid by</th></tr></thead><tbody>
+          <tr><td>Collection and origin charges</td><td><input type="number" step="0.01" data-k="s1" data-label="Collection and origin (EUR)"></td><td><select class="pb" data-k="s1p" data-label="Collection and origin paid by"><option value=""></option><option>NovaWash</option><option>Distributor</option><option>Excluded</option></select></td></tr>
+          <tr><td>Ocean freight</td><td><input type="number" step="0.01" data-k="s2" data-label="Ocean freight (EUR)"></td><td><select class="pb" data-k="s2p" data-label="Ocean freight paid by"><option value=""></option><option>NovaWash</option><option>Distributor</option><option>Excluded</option></select></td></tr>
+          <tr><td>Destination charges and delivery</td><td><input type="number" step="0.01" data-k="s3" data-label="Destination and delivery (EUR)"></td><td><select class="pb" data-k="s3p" data-label="Destination and delivery paid by"><option value=""></option><option>NovaWash</option><option>Distributor</option><option>Excluded</option></select></td></tr>
+          <tr><td>Insurance (insured value: 110% of goods value)</td><td><input type="text" data-k="ins" data-label="Insurance (insured value or premium)" placeholder="Insured value €"></td><td><select class="pb" data-k="insp" data-label="Insurance paid by"><option value=""></option><option>NovaWash</option><option>Distributor</option><option>Excluded</option></select></td></tr>
+          <tr><td>Customs / brokerage / duty at destination</td><td><input type="text" data-k="cus" data-label="Import customs and duty"></td><td><select class="pb" data-k="cusp" data-label="Import customs paid by"><option value=""></option><option>NovaWash</option><option>Distributor</option><option>Excluded</option></select></td></tr>
+          <tr><td class="out">Quoted sea total</td><td class="out" id="o_sea">–</td><td class="hint" style="margin:0">vs target €2,450</td></tr>
+        </tbody></table></div>
+      </div>
+
+      <div class="sec cont"><h3>Urgent air option (one pallet of 30 kits)</h3>
+        <div class="grid g6">
+          <div class="field"><label class="f">L (cm)</label><input type="number" min="0" data-k="al" data-label="Air pallet length (cm)"></div>
+          <div class="field"><label class="f">W (cm)</label><input type="number" min="0" data-k="aw" data-label="Air pallet width (cm)"></div>
+          <div class="field"><label class="f">H (cm)</label><input type="number" min="0" data-k="ah" data-label="Air pallet height (cm)"></div>
+          <div class="field"><label class="f">Gross (kg)</label><input type="number" min="0" step="0.1" data-k="akg" data-label="Air gross weight (kg)"></div>
+          <div class="field"><label class="f">Rate (€/kg)</label><input type="number" min="0" step="0.01" data-k="arate" data-label="Air rate (EUR per kg)"></div>
+          <div class="field"><label class="f">Fixed fee (€)</label><input type="number" min="0" step="0.01" data-k="afee" data-label="Air fixed fee (EUR)"></div>
+        </div>
+        <div class="kpis"><div class="kpi"><b id="o_vol">–</b><span>volumetric (kg)</span></div><div class="kpi"><b id="o_chg">–</b><span>chargeable (kg)</span></div><div class="kpi"><b id="o_air">–</b><span>air total (€)</span></div></div>
+      </div>
+
+      <div class="sec"><h3>3 · Current Incoterm recommendation</h3>
+        <div class="grid g3">
+          <div class="field"><label class="f">Incoterm® 2020</label><input type="text" data-k="inco" data-label="Incoterm" placeholder="e.g. DAP"></div>
+          <div class="field"><label class="f">Named place</label><input type="text" data-k="place" data-label="Named place"></div>
+          <div class="field"><label class="f">Main carriage paid by</label><input type="text" data-k="carr" data-label="Main carriage paid by"></div>
+        </div>
+        <div class="grid g3">
+          <div class="field"><label class="f">Where risk transfers</label><textarea data-k="riskt" data-label="Risk transfer"></textarea></div>
+          <div class="field"><label class="f">Why suitable for NovaWash</label><textarea data-k="why" data-label="Why suitable for NovaWash"></textarea></div>
+          <div class="field"><label class="f">Main limitation / risk</label><textarea data-k="lim" data-label="Main limitation"></textarea></div>
+        </div>
+      </div>
+
+      <div class="sec"><h3>4 · Customs and documentation checklist</h3>
+        <div class="tw"><table class="t" id="docs"><thead><tr><th>Document / requirement</th><th>Required?</th><th>Prepared by</th><th>Risk if missing / incorrect</th><th></th></tr></thead><tbody></tbody></table></div>
+        <button type="button" class="btn soft add-row" data-add="doc" style="margin-top:10px">+ Add document</button>
+      </div>
+
+      <div class="sec"><h3>5 · Customs requirements</h3>
+        <div class="grid g2">
+          <div class="field"><label class="f">HS / tariff treatment</label><textarea data-k="hs" data-label="HS / tariff treatment"></textarea></div>
+          <div class="field"><label class="f">Import clearance responsibility</label><textarea data-k="impc" data-label="Import clearance responsibility"></textarea></div>
+          <div class="field"><label class="f">Preferential origin requirement</label><textarea data-k="pref" data-label="Preferential origin requirement"></textarea></div>
+          <div class="field"><label class="f">Country-specific compliance issue / item to verify</label><textarea data-k="verify" data-label="Country-specific issue to verify"></textarea></div>
+        </div>
+      </div>
+
+      <div class="sec"><h3>6 · AI audit <span class="unit">(5 Mercators)</span></h3>
+        <p class="hint">An AI assistant drafted this document checklist for the operation. Three lines contain an error. Mark each line, and correct the wrong ones.</p>
+        <div class="tw"><table class="t" id="audit"><thead><tr><th>#</th><th>AI draft</th><th>Your verdict</th><th>Correction</th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="sec"><h3>7 · Risks, mitigation and technical baseline</h3>
+        <div class="tw"><table class="t"><thead><tr><th>Risk type</th><th>Main risk</th><th>Mitigation</th></tr></thead><tbody>
+          <tr><td class="out">Operational</td><td><input type="text" data-k="r_op" data-label="Operational risk"></td><td><input type="text" data-k="m_op" data-label="Operational mitigation"></td></tr>
+          <tr><td class="out">Customs / documentation</td><td><input type="text" data-k="r_cu" data-label="Customs risk"></td><td><input type="text" data-k="m_cu" data-label="Customs mitigation"></td></tr>
+        </tbody></table></div>
+        <div class="field" style="margin-top:14px"><label class="f">Sources and AI</label><textarea data-k="ai" data-label="Sources and AI"></textarea></div>
+      </div>
+    </section>
+
+    <!-- ============ 4.1 ============ -->
+    <section class="pane" data-tab="4.1" data-title="Incident response">
+      <div class="sec"><p class="eyebrow">Challenge 4.1 · 15 Mercators · open until Wednesday 18:10 · aim to finish by 17:05</p><h2>Respond to the <em>change</em></h2>
+        <p class="hint">Read the notice in News first. Enter the new limits, then compare at least two workable options.</p></div>
+      <details class="example"><summary>Lost? See a worked example (different case)</summary><div class="ex-body"><p class="ex-note">Example only: a different client, <b>TerraBikes</b> (Valencia), shipping 300 bicycle gear sets to Portugal, Italy or Greece. Same method, different data. Do not copy its figures: use the NovaWash case.</p><p>New limits in the example: 20 gear sets by D+2, the rest by D+6, cap €3,000.</p><div class="tw"><table class="ex-t"><thead><tr><th>Option</th><th>Main lot</th><th>Urgent lot</th><th>Total</th><th>Main on time</th><th>Urgent on time</th><th>vs cap</th></tr></thead><tbody><tr><td>Porto: sea + air</td><td>€1,500 · D+5</td><td>€750 · D+1</td><td>€2,250</td><td>Yes</td><td>Yes</td><td>€750 under</td></tr><tr><td>Genoa: sea + air</td><td>€1,620 · D+8</td><td>€820 · D+2</td><td>€2,440</td><td>No</td><td>Yes</td><td>€560 under</td></tr></tbody></table></div><p><b>Lots after the split:</b> check that kits, pallets, kg, m³ and goods value of both lots add up to the original shipment. <b>New risk:</b> “Air pallet offloaded, P2 × I3 = 6, forwarder confirms the next flight.”</p></div></details>
+      <div class="sec"><h3>New limits</h3>
+        <div class="grid g3">
+          <div class="field"><label class="f">Urgent lot deadline (D+)</label><input type="number" min="0" data-k="dl1" data-label="Urgent lot deadline (D+)"></div>
+          <div class="field"><label class="f">Main lot deadline (D+)</label><input type="number" min="0" data-k="dl2" data-label="Main lot deadline (D+)"></div>
+          <div class="field"><label class="f">Cost cap (€)</label><input type="number" min="0" step="0.01" data-k="cap" data-label="Cost cap (EUR)"></div>
+        </div>
+      </div>
+      <div class="sec"><h3>Options compared <span class="unit">(at least 2)</span></h3>
+        <div class="tw"><table class="t" id="opts"><thead><tr><th>Option</th><th>Main lot cost (€)</th><th>Main lot arrival (D+)</th><th>Urgent lot cost (€)</th><th>Urgent lot arrival (D+)</th><th>Total (€)</th><th>Main on time</th><th>Urgent on time</th><th>vs cap (€)</th><th>Action / approval</th><th></th></tr></thead><tbody></tbody></table></div>
+        <button type="button" class="btn soft add-row" data-add="opt" style="margin-top:10px">+ Add option</button>
+      </div>
+      <div class="sec"><h3>Lots after the change</h3>
+        <div class="tw"><table class="t"><thead><tr><th>Lot</th><th>Mode</th><th>Kits</th><th>Pallets</th><th>Gross kg</th><th>m³</th><th>Goods value (€)</th></tr></thead><tbody>
+          <tr><td class="out">Main</td><td><input type="text" data-k="l1mode" data-label="Main lot mode"></td><td><input type="number" data-k="l1kits" data-label="Main lot kits"></td><td><input type="number" data-k="l1pal" data-label="Main lot pallets"></td><td><input type="number" data-k="l1kg" data-label="Main lot kg"></td><td><input type="number" step="0.001" data-k="l1m3" data-label="Main lot m3"></td><td><input type="number" step="0.01" data-k="l1val" data-label="Main lot value (EUR)"></td></tr>
+          <tr><td class="out">Urgent</td><td><input type="text" data-k="l2mode" data-label="Urgent lot mode"></td><td><input type="number" data-k="l2kits" data-label="Urgent lot kits"></td><td><input type="number" data-k="l2pal" data-label="Urgent lot pallets"></td><td><input type="number" data-k="l2kg" data-label="Urgent lot kg"></td><td><input type="number" step="0.001" data-k="l2m3" data-label="Urgent lot m3"></td><td><input type="number" step="0.01" data-k="l2val" data-label="Urgent lot value (EUR)"></td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="sec"><h3>New risk</h3>
+        <div class="grid g4">
+          <div class="field" style="grid-column:span 2"><label class="f">Risk</label><input type="text" data-k="nrisk" data-label="New risk"></div>
+          <div class="field"><label class="f">Probability (1–3)</label><select data-k="np" data-label="New risk probability"><option value=""></option><option>1</option><option>2</option><option>3</option></select></div>
+          <div class="field"><label class="f">Impact (1–3)</label><select data-k="ni" data-label="New risk impact"><option value=""></option><option>1</option><option>2</option><option>3</option></select></div>
+        </div>
+        <p class="hint">Rating: <b id="o_nr">–</b></p>
+        <div class="field"><label class="f">Mitigation and owner</label><textarea data-k="nmit" data-label="New risk mitigation and owner"></textarea></div>
+      </div>
+      <div class="sec">
+        <div class="field"><label class="f">Chosen option, approver if over the cap, and fallback</label><textarea data-k="choice" data-label="Chosen option, approver and fallback"></textarea></div>
+        <div class="field"><label class="f">Revised documents for both lots</label><textarea data-k="rdocs" data-label="Revised documents"></textarea></div>
+        <div class="field"><label class="f">Sources and AI</label><textarea data-k="ai" data-label="Sources and AI"></textarea></div>
+      </div>
+    </section>
+
+    <!-- ============ 5.1 ============ -->
+    <section class="pane" data-tab="5.1" data-title="Partner selection and final decision">
+      <div class="sec"><p class="eyebrow">Challenge 5.1 · 15 Mercators · closes Wednesday 18:10</p><h2>Partner selection and <em>final decision</em></h2>
+        <p class="hint">One page for NovaWash management. Confirm or revise your market, route, equipment and Incoterm after the incident, select three complementary partners and state what NovaWash should approve. Defence: 4 minutes plus 2 minutes of questions.</p></div>
+      <details class="example"><summary>Lost? See a worked example (different case)</summary><div class="ex-body"><p class="ex-note">Example only: a different client, <b>TerraBikes</b> (Valencia), shipping 300 bicycle gear sets to Portugal, Italy or Greece. Same method, different data. Do not copy its figures: use the NovaWash case.</p><div class="tw"><table class="ex-t"><thead><tr><th>Partner</th><th>Role</th><th>Why selected</th><th>Negotiation point</th><th>Risk addressed</th></tr></thead><tbody><tr><td>Shipping line</td><td>Sea carrier, 40-foot FCL</td><td>Weekly direct service, 3 days</td><td>Free time at destination</td><td>Missed sailing</td></tr></tbody></table></div><p><b>Final statement (example):</b> “TerraBikes should ship to <b>Portugal</b> via <b>Leixões (sea) and OPO (air)</b>, in <b>one 40-foot container plus one air pallet</b> under <b>DAP Porto</b>, and work with <b>a shipping line, an airline and a customs agent</b>.”</p><p><b>Defence tip:</b> each member explains one figure: cost, dates, risk or partners.</p></div></details>
+
+      <div class="sec"><h3>Final decision</h3>
+        <div class="tw"><table class="t"><thead><tr><th>Final market</th><th>Destination port / route</th><th>Equipment and lots</th><th>Incoterm and named place</th><th>Confirm or revise?</th></tr></thead><tbody>
+          <tr><td><input type="text" data-k="dest" data-label="Final market"></td><td><input type="text" data-k="route" data-label="Destination port / route"></td><td><input type="text" data-k="equip5" data-label="Equipment and lots"></td><td><input type="text" data-k="inco" data-label="Incoterm and named place"></td><td><select data-k="confrev" data-label="Confirmed or revised"><option value=""></option><option>Confirmed</option><option>Revised</option></select><input type="text" data-k="confwhy" data-label="Reason for confirming or revising" placeholder="Short reason" style="margin-top:6px"></td></tr>
+        </tbody></table></div>
+        <div class="grid g4" style="margin-top:14px">
+          <div class="field"><label class="f">Delivery dates by lot</label><input type="text" data-k="lots" data-label="Delivery dates by lot"></div>
+          <div class="field"><label class="f">Total cost and budget position</label><input type="text" data-k="cost" data-label="Total cost and budget position"></div>
+          <div class="field"><label class="f">Key risk and owner</label><input type="text" data-k="risk" data-label="Key risk and owner"></div>
+          <div class="field"><label class="f">Fallback and approval needed</label><input type="text" data-k="fb" data-label="Fallback and approval"></div>
+        </div>
+      </div>
+
+      <div class="sec"><h3>Partner selection <span class="unit">· select different capabilities, not three similar providers</span></h3>
+        <div class="tw"><table class="t" id="partners"><thead><tr><th>Partner</th><th>Role in the solution</th><th>Why selected / value added</th><th>Suggested negotiation point</th><th>Risk addressed</th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="sec"><h3>Who does what</h3>
+        <div class="grid g3">
+          <div class="field"><label class="f">Who coordinates booking</label><input type="text" data-k="w_book" data-label="Coordinates booking"></div>
+          <div class="field"><label class="f">Who checks the documents</label><input type="text" data-k="w_docs" data-label="Checks documents"></div>
+          <div class="field"><label class="f">Who updates the client if a milestone slips</label><input type="text" data-k="w_upd" data-label="Updates the client"></div>
+        </div>
+      </div>
+
+      <div class="sec"><h3>Final client decision</h3>
+        <div class="field"><label class="f">What should NovaWash approve?</label><textarea data-k="approve" data-label="What NovaWash should approve" placeholder="Market, route, equipment and lots, Incoterm, cost, and the three partners"></textarea></div>
+        <div class="field"><label class="f">Why is this the strongest option? Three concise reasons: operational feasibility, commercial value, risk and resilience. Mention any decision you changed and why.</label><textarea data-k="whyopt" data-label="Why this is the strongest option"></textarea></div>
+        <div class="statement" id="fs_out">NovaWash should ship to ______ via ______, in ______ under ______, and work with ______, ______ and ______.</div>
+        <div class="field" style="margin-top:14px"><label class="f">Defence plan: who presents which part</label><textarea data-k="defplan" data-label="Defence plan"></textarea></div>
+        <div class="field"><label class="f">Sources and AI</label><textarea data-k="ai" data-label="Sources and AI"></textarea></div>
+      </div>
+    </section>
+
+    <!-- ============ B.1 ============ -->
+    <section class="pane" data-tab="B.1" data-title="Bonus · PVL tools">
+      <div class="sec"><p class="eyebrow">Bonus B.1 · up to +5 Mercators · closes Wednesday 18:10</p><h2>Use the <em>PVL tools</em></h2>
+        <p class="hint">Optional. +2: send your two requests for quote (3.1) through SDG Lines and SDG Airlines. +3: on Wednesday, issue your final offer to the client in Click &amp; Cargo, matching your 5.1 recommendation. Upload screenshots to challenge B.1 in Port Virtual Game. Always calculate with the rates published in News.</p></div>
+      <details class="example"><summary>Lost? See a worked example (different case)</summary><div class="ex-body"><p class="ex-note">Example only: a different client, <b>TerraBikes</b> (Valencia), shipping 300 bicycle gear sets to Portugal, Italy or Greece. Same method, different data. Do not copy its figures: use the NovaWash case.</p><p>Upload screenshots to Port Virtual Game where the <b>route</b>, the <b>cargo data</b> and the <b>request or quotation reference</b> are visible. For Click &amp; Cargo, the quotation must match your 5.1 decision: same routes, lots, total and Incoterm.</p></div></details>
+      <div class="sec grid g2">
+        <div class="cont"><h3>SDG Lines (sea)</h3>
+          <div class="field"><label class="f">Route requested</label><select data-k="sdgl_route" data-label="SDG Lines route"><option value=""></option><option>Barcelona → Tanger Med</option><option>Barcelona → Radès</option><option>Barcelona → Izmir</option></select></div>
+          <div class="field"><label class="f">Request reference or date and time sent</label><input type="text" data-k="sdgl_ref" data-label="SDG Lines request reference"></div></div>
+        <div class="cont"><h3>SDG Airlines (air)</h3>
+          <div class="field"><label class="f">Route requested</label><select data-k="sdga_route" data-label="SDG Airlines route"><option value=""></option><option>BCN → TNG</option><option>BCN → TUN</option><option>BCN → IST (Istanbul Airport)</option></select></div>
+          <div class="field"><label class="f">Request reference or date and time sent</label><input type="text" data-k="sdga_ref" data-label="SDG Airlines request reference"></div></div>
+      </div>
+      <div class="sec cont"><h3>Click &amp; Cargo quotation to the client</h3>
+        <div class="grid g3">
+          <div class="field"><label class="f">Quotation number</label><input type="text" data-k="cc_ref" data-label="Click and Cargo quotation number"></div>
+          <div class="field"><label class="f">Total quoted (€)</label><input type="number" step="0.01" data-k="cc_total" data-label="Click and Cargo total (EUR)"></div>
+          <div class="field"><label class="f">Incoterm and named place</label><input type="text" data-k="cc_inco" data-label="Click and Cargo Incoterm and place"></div>
+        </div>
+        <div class="field"><label class="f">What the quotation includes (routes, lots, operators)</label><textarea data-k="cc_scope" data-label="Click and Cargo quotation scope"></textarea></div>
+      </div>
+    </section>
+
+    <div class="pane" id="lockpane"><div class="locked-box"><p class="eyebrow">Not open yet</p><h2 id="locktitle">This challenge opens later</h2><p class="clock" id="lockclock"></p><p class="hint">It unlocks automatically at the time shown. Keep working on the open challenges.</p></div></div>
+
+    <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="err" id="err" role="alert"></div>
+    <div id="okmsg"></div>
+    <div class="actions" id="actions">
+      <button type="button" class="btn ghost" id="printbtn">Download PDF only</button>
+      <button type="button" class="btn primary" id="submitbtn">Submit and download PDF</button>
+    </div>
+  </div>
+</main>
+<footer>Port Virtual Game pilot 261214PVG · Escola Europea – Intermodal Transport, Barcelona. “Submit and download PDF” sends your answers to the teachers and saves a PDF. Upload that PDF to the matching challenge in Port Virtual Game.</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="assets/pdf.js"></script>
+<script>
+const CFG = window.PVG_CONFIG;
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const STAFF = new URLSearchParams(location.search).get('staff') === '1';
+const KEY = 'pvg-' + CFG.PILOT + '-workbook-v2';
+const PANES = $$('.pane[data-tab]');
+let active = '1.1';
+const fmt = (n, d) => (n === null || n === undefined || isNaN(n)) ? '–' : Number(n).toLocaleString('en-GB', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const num = el => { const v = parseFloat(el && el.value); return isNaN(v) ? null : v; };
+const k = (pane, key) => $(`[data-k="${key}"]`, pane);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const badge = (ok, yes, no) => ok === null ? '' : `<span class="badge ${ok ? 'b-ok' : 'b-no'}">${ok ? (yes || 'Yes') : (no || 'No')}</span>`;
+
+// ---------- tabs & release times ----------
+const isOpen = t => STAFF || Date.now() >= new Date(CFG.RELEASES[t]).getTime();
+function drawTabs() {
+  $('#tabs').innerHTML = PANES.map(p => {
+    const t = p.dataset.tab, open = isOpen(t), sent = state.sent[t];
+    return `<button type="button" class="tab ${t === active ? 'on' : ''} ${open ? '' : 'locked'}" data-t="${t}"><span class="n">${t}</span>${esc(p.dataset.title)}${!open ? ' <span class="st">🔒</span>' : sent ? ' <span class="badge b-ok">Sent</span>' : ''}</button>`;
+  }).join('');
+  $$('.tab').forEach(b => b.onclick = () => { active = b.dataset.t; showPane(); });
+}
+function showPane() {
+  const open = isOpen(active);
+  PANES.forEach(p => p.classList.toggle('on', open && p.dataset.tab === active));
+  $('#lockpane').classList.toggle('on', !open);
+  $('#actions').style.display = open ? 'flex' : 'none';
+  if (!open) {
+    const d = new Date(CFG.RELEASES[active]);
+    $('#locktitle').textContent = `Challenge ${active} opens later`;
+    $('#lockclock').textContent = d.toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) + ' CET';
+  }
+  hideMsg(); drawTabs(); state.active = active; save();
+}
+setInterval(() => { drawTabs(); if (!$('#lockpane').classList.contains('on') === false) showPane(); }, 30000);
+
+// ---------- dynamic rows ----------
+const sel13 = key => `<select data-k="${key}"><option value=""></option><option>1</option><option>2</option><option>3</option></select>`;
+const ROW = {
+  risk: () => `<td><select data-k="mkt" class="mkt-select"></select></td><td><input type="text" data-k="risk"></td><td>${sel13('p')}</td><td>${sel13('i')}</td><td class="out" data-o="rating">–</td><td data-o="prio"></td><td><input type="text" data-k="action"></td><td><input type="text" data-k="owner"></td><td><button type="button" class="row-del" title="Remove">×</button></td>`,
+  doc: () => `<td><input type="text" data-k="doc" style="min-width:190px"></td><td><select data-k="req"><option value=""></option><option>Yes</option><option>No</option><option>Check</option></select></td><td><input type="text" data-k="by"></td><td><input type="text" data-k="risk" style="min-width:220px"></td><td><button type="button" class="row-del" title="Remove">×</button></td>`,
+  opt: () => `<td><input type="text" data-k="name" placeholder="Route and modes"></td><td><input type="number" step="0.01" data-k="c1"></td><td><input type="number" data-k="d1"></td><td><input type="number" step="0.01" data-k="c2"></td><td><input type="number" data-k="d2"></td><td class="out" data-o="tot">–</td><td data-o="ok1"></td><td data-o="ok2"></td><td class="out" data-o="var">–</td><td><input type="text" data-k="act"></td><td><button type="button" class="row-del" title="Remove">×</button></td>`
+};
+const TBODY = { risk: '#risks tbody', doc: '#docs tbody', opt: '#opts tbody' };
+function addRow(type, values) {
+  const tr = document.createElement('tr'); tr.dataset.row = type; tr.innerHTML = ROW[type]();
+  $(TBODY[type]).appendChild(tr);
+  refreshMarketSelects();
+  if (values) $$('[data-k]', tr).forEach(el => { if (values[el.dataset.k] !== undefined) el.value = values[el.dataset.k]; });
+  return tr;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-add]'); if (a) { addRow(a.dataset.add); calc(); save(); }
+  const d = e.target.closest('.row-del'); if (d) { d.closest('tr').remove(); calc(); save(); }
+});
+
+// ---------- 3.1 AI audit ----------
+const AUDIT = [
+  'Commercial invoice: prepared by NovaWash, sent before the document cut-off; it is the basis for the customs value.',
+  'Packing list: prepared by NovaWash or its warehouse; lists every package with contents, weights and dimensions.',
+  'Air waybill: issued by NovaWash before collection; like the bill of lading, it is a document of title to the goods.',
+  'Ocean bill of lading: issued by the shipping line three days before D0, so the importer can clear the goods in advance.',
+  'Export declaration: lodged by the customs agent or forwarder before the goods are handed over at the terminal.',
+  'Under DAP distributor’s warehouse, NovaWash pays the import duties and VAT in the destination country.'
+];
+$('#audit tbody').innerHTML = AUDIT.map((a, i) => `<tr><td class="out">${i + 1}</td><td style="min-width:300px">${esc(a)}</td><td><select data-k="aud${i}" data-label="AI audit line ${i + 1} verdict"><option value=""></option><option>Correct</option><option>Error</option></select></td><td><input type="text" data-k="audc${i}" data-label="AI audit line ${i + 1} correction" style="min-width:220px"></td></tr>`).join('');
+
+// ---------- 5.1 partners ----------
+$('#partners tbody').innerHTML = [1, 2, 3].map(n => `<tr>${[['name', 'name', 150], ['role', 'role', 170], ['why', 'why selected', 200], ['neg', 'negotiation point', 170], ['risk', 'risk addressed', 170]].map(([c, l, w]) => `<td>${c === 'name' ? `<input type="text" data-k="p${n}_${c}" data-label="Partner ${n}: ${l}" style="min-width:${w}px" placeholder="Partner ${n}">` : `<textarea data-k="p${n}_${c}" data-label="Partner ${n}: ${l}" style="min-width:${w}px;min-height:70px"></textarea>`}</td>`).join('')}</tr>`).join('');
+
+// ---------- 1.1 matrix, evidence ----------
+const MK = ['Morocco · Tangier', 'Tunisia · Ben Arous', 'Türkiye · Izmir'];
+const CRIT = [['cost', 'Cost'], ['time', 'Time'], ['pred', 'Predictability'], ['pot', 'Potential']];
+$('#matrix tbody').innerHTML = MK.map((m, i) => `<tr data-m="${i}">
+  <td class="mname">${esc(m)}</td>
+  ${CRIT.map(([c, l]) => `<td><select data-k="m${i}_${c}" data-label="${esc(m)}: ${l} rating (1-5)"><option value=""></option>${[1, 2, 3, 4, 5].map(n => `<option>${n}</option>`).join('')}</select></td>`).join('')}
+  <td class="out" id="m${i}_tot">–</td><td class="out" id="m${i}_100">–</td><td class="out" id="m${i}_rank">–</td><td id="m${i}_st"></td></tr>`).join('');
+$('#evidence tbody').innerHTML = MK.map((m, i) => `<tr><td class="mname">${esc(m)}</td>
+  ${[['str', 'strengths'], ['weak', 'weaknesses'], ['risk', 'main risk'], ['mit', 'mitigation']].map(([c, l]) => `<td><textarea data-k="e${i}_${c}" data-label="${esc(m)}: ${l}" style="min-width:170px;min-height:80px"></textarea></td>`).join('')}</tr>`).join('');
+function marketNames() { return MK.slice(); }
+function refreshMarketSelects() {
+  const names = marketNames();
+  $$('.mkt-select').forEach(s => { const cur = s.value; s.innerHTML = '<option value=""></option>' + names.map(n => `<option>${esc(n)}</option>`).join(''); if (names.includes(cur)) s.value = cur; else if (cur) { s.insertAdjacentHTML('beforeend', `<option>${esc(cur)}</option>`); s.value = cur; } });
+}
+
+// ---------- calculations ----------
+function calc() {
+  // 1.1
+  const p1 = $('[data-tab="1.1"]');
+  const w = ['w_cost', 'w_time', 'w_pred', 'w_pot'].map(x => num(k(p1, x)) || 0);
+  const wt = w.reduce((a, b) => a + b, 0);
+  $('#wtotal').textContent = fmt(wt, 0);
+  $('#wwarn').innerHTML = wt === 100 ? '<span class="badge b-ok">OK</span>' : '<span class="badge b-warn">Weights should add up to 100%</span>';
+  const tots = MK.map((m, i) => {
+    const s = ['cost', 'time', 'pred', 'pot'].map(c => num(k(p1, `m${i}_${c}`)));
+    if (s.some(v => v === null)) return null;
+    return s.reduce((a, v, j) => a + v * w[j] / 100, 0);
+  });
+  const ranked = tots.map((t, i) => [t, i]).filter(x => x[0] !== null).sort((a, b) => b[0] - a[0]);
+  const top = ranked.length ? ranked[0][0] : null;
+  MK.forEach((m, i) => {
+    $(`#m${i}_tot`).textContent = tots[i] === null ? '–' : fmt(tots[i], 2);
+    $(`#m${i}_100`).textContent = tots[i] === null ? '–' : fmt(tots[i] * 20, 0);
+    const r = ranked.findIndex(x => x[1] === i);
+    $(`#m${i}_rank`).textContent = r < 0 ? '–' : '#' + (r + 1);
+    const st = r < 0 ? '' : r === 0 ? 'Leading option' : (top - tots[i] <= 0.25 ? 'Strong alternative' : 'Review trade-offs');
+    $(`#m${i}_st`).innerHTML = st ? `<span class="badge ${r === 0 ? 'b-ok' : st === 'Strong alternative' ? 'b-warn' : 'b-no'}">${st}</span>` : '';
+  });
+  $('#autoTop').textContent = ranked.length === 3 ? `${MK[ranked[0][1]]} (${fmt(ranked[0][0], 2)} / 5)` + (ranked[1][0] === ranked[0][0] ? ' · tie: explain your choice' : '') : 'complete all ratings';
+  // 5.1 statement
+  const p5 = $('[data-tab="5.1"]'), v5 = x => (k(p5, x).value || '').trim(), bl = x => x ? `<b>${esc(x)}</b>` : '______';
+  $('#fs_out').innerHTML = `NovaWash should ship to ${bl(v5('dest'))} via ${bl(v5('route'))}, in ${bl(v5('equip5'))} under ${bl(v5('inco'))}, and work with ${bl(v5('p1_name'))}, ${bl(v5('p2_name'))} and ${bl(v5('p3_name'))}.`;
+  $$('#risks tbody tr').forEach(tr => {
+    const p = num(k(tr, 'p')), i = num(k(tr, 'i')), r = (p && i) ? p * i : null;
+    $('[data-o="rating"]', tr).textContent = r === null ? '–' : r;
+    $('[data-o="prio"]', tr).innerHTML = r === null ? '' : r >= 6 ? '<span class="badge b-no">Priority</span>' : r >= 3 ? '<span class="badge b-warn">Monitor</span>' : '<span class="badge b-ok">Low</span>';
+  });
+  // 2.2
+  const p2 = $('[data-tab="2.1"]'), g = x => num(k(p2, x));
+  const bpp = (g('perlayer') && g('layers')) ? g('perlayer') * g('layers') : null;
+  const pal = (bpp && g('boxes')) ? Math.ceil(g('boxes') / bpp) : null;
+  const h = (g('layers') && g('bh') !== null) ? g('layers') * g('bh') + (g('pbase') || 0) : null;
+  const pkg = (bpp && g('bkg') !== null) ? bpp * g('bkg') + (g('ptare') || 0) : null;
+  const kg = (pal && pkg) ? pal * pkg : null;
+  const m3 = (pal && h && g('pl') && g('pw')) ? pal * g('pl') * g('pw') * h / 1e6 : null;
+  $('#o_bpp').textContent = fmt(bpp); $('#o_pal').textContent = fmt(pal); $('#o_h').textContent = fmt(h, 1);
+  $('#o_pkg').textContent = fmt(pkg, 1); $('#o_kg').textContent = fmt(kg, 1); $('#o_m3').textContent = fmt(m3, 3);
+  [['20', 'c20'], ['40', 'c40']].forEach(([n, c]) => {
+    const pos = g(c + 'pos'), pay = g(c + 'pay'), door = g(c + 'door');
+    if (pal === null || pos === null || pay === null || door === null || kg === null || h === null) { $('#v' + n).innerHTML = ''; $('#d' + n).textContent = 'Enter the container limits to check the fit.'; return; }
+    const okPos = pal <= pos, okKg = kg <= pay, okH = h / 100 <= door;
+    $('#v' + n).innerHTML = badge(okPos && okKg && okH, 'Fits', 'Does not fit');
+    $('#d' + n).innerHTML = `Positions ${pal} of ${pos} ${badge(okPos, 'OK', 'Too few')} · Weight ${fmt(kg)} of ${fmt(pay)} kg ${badge(okKg, 'OK', 'Over')} · Height ${fmt(h / 100, 2)} m vs door ${fmt(door, 2)} m ${badge(okH, 'OK', 'Too high')}`;
+  });
+  // 3.1
+  const p3 = $('[data-tab="3.1"]'), q = x => num(k(p3, x));
+  const sea = [q('s1'), q('s2'), q('s3')].every(v => v !== null) ? q('s1') + q('s2') + q('s3') : null;
+  const vol = (q('al') && q('aw') && q('ah')) ? q('al') * q('aw') * q('ah') / 6000 : null;
+  const chg = (vol !== null && q('akg') !== null) ? Math.ceil(Math.max(vol, q('akg'))) : null;
+  const air = (chg !== null && q('arate') !== null) ? chg * q('arate') + (q('afee') || 0) : null;
+  $('#o_sea').textContent = fmt(sea, 2); $('#o_vol').textContent = fmt(vol, 1); $('#o_chg').textContent = fmt(chg); $('#o_air').textContent = fmt(air, 2);
+  // 4.1
+  const p4 = $('[data-tab="4.1"]'), r4 = x => num(k(p4, x));
+  const dl1 = r4('dl1'), dl2 = r4('dl2'), cap = r4('cap');
+  $$('#opts tbody tr').forEach(tr => {
+    const c1 = num(k(tr, 'c1')), c2 = num(k(tr, 'c2')), d1 = num(k(tr, 'd1')), d2 = num(k(tr, 'd2'));
+    const tot = (c1 !== null && c2 !== null) ? c1 + c2 : null;
+    $('[data-o="tot"]', tr).textContent = fmt(tot, 2);
+    $('[data-o="ok1"]', tr).innerHTML = (d1 !== null && dl2 !== null) ? badge(d1 <= dl2) : '';
+    $('[data-o="ok2"]', tr).innerHTML = (d2 !== null && dl1 !== null) ? badge(d2 <= dl1) : '';
+    const v = (tot !== null && cap !== null) ? tot - cap : null;
+    $('[data-o="var"]', tr).innerHTML = v === null ? '–' : (v > 0 ? `<span class="badge b-no">+${fmt(v, 2)} over</span>` : `<span class="badge b-ok">${fmt(-v, 2)} under</span>`);
+  });
+  const np = r4('np'), ni = r4('ni'); $('#o_nr').textContent = (np && ni) ? np * ni + (np * ni >= 6 ? ' · priority' : '') : '–';
+}
+
+// ---------- collect, save, restore ----------
+function collect(pane) {
+  const fields = [];
+  $$('[data-label]', pane).forEach(el => fields.push([el.dataset.label, el.value]));
+  const t = pane.dataset.tab;
+  if (t === '1.1') {
+    MK.forEach((m, i) => { fields.push([`${m}: weighted score / 5`, $(`#m${i}_tot`).textContent], [`${m}: score / 100`, $(`#m${i}_100`).textContent], [`${m}: rank and status`, $(`#m${i}_rank`).textContent + ' ' + $(`#m${i}_st`).textContent]); });
+    fields.push(['Automatic highest score', $('#autoTop').textContent]);
+    $$('#risks tbody tr').forEach((tr, i) => {
+      const v = x => k(tr, x).value;
+      fields.push([`Risk ${i + 1}`, `${v('mkt')} | ${v('risk')} | P${v('p')} × I${v('i')} = ${$('[data-o="rating"]', tr).textContent} | Action: ${v('action')} | Owner: ${v('owner')}`]);
+    });
+  }
+  if (t === '2.1') [['Boxes per pallet', '#o_bpp'], ['Pallets', '#o_pal'], ['Loaded height (cm)', '#o_h'], ['Kg per pallet', '#o_pkg'], ['Total gross (kg)', '#o_kg'], ['Volume (m3)', '#o_m3']].forEach(([l, s]) => fields.push([l, $(s).textContent]));
+  if (t === '2.1') fields.push(['20ft check', $('#d20').textContent], ['40ft check', $('#d40').textContent]);
+  if (t === '3.1') {
+    [['Sea total (EUR)', '#o_sea'], ['Air volumetric (kg)', '#o_vol'], ['Air chargeable (kg)', '#o_chg'], ['Air total (EUR)', '#o_air']].forEach(([l, s]) => fields.push([l, $(s).textContent]));
+    $$('#docs tbody tr').forEach((tr, i) => { const v = x => k(tr, x).value; fields.push([`Document ${i + 1}`, `${v('doc')} | Required: ${v('req')} | Prepared by: ${v('by')} | Risk if missing: ${v('risk')}`]); });
+  }
+  if (t === '4.1') {
+    $$('#opts tbody tr').forEach((tr, i) => {
+      const v = x => k(tr, x).value, o = x => $(`[data-o="${x}"]`, tr).textContent;
+      fields.push([`Option ${i + 1}`, `${v('name')} | Main €${v('c1')} D+${v('d1')} (${o('ok1') || '?'}) | Urgent €${v('c2')} D+${v('d2')} (${o('ok2') || '?'}) | Total €${o('tot')} | vs cap ${o('var')} | ${v('act')}`]);
+    });
+    fields.push(['New risk rating', $('#o_nr').textContent]);
+  }
+  if (t === '5.1') fields.push(['Final statement', $('#fs_out').textContent]);
+  $$('input[type="checkbox"][data-label]', pane).forEach(el => { const f = fields.find(x => x[0] === el.dataset.label); if (f) f[1] = el.checked ? 'Yes' : 'No'; });
+  return fields;
+}
+function snapshot() {
+  const s = { v: 1, active, sent: state.sent || {}, keep: {}, panes: {} };
+  $$('[data-keep]').forEach(el => s.keep[el.id] = el.value);
+  PANES.forEach(p => {
+    const t = p.dataset.tab, o = { fields: {}, rows: {} };
+    $$('[data-k]', p).forEach(el => { if (!el.closest('tr[data-row]')) o.fields[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; });
+    ['risk', 'doc', 'opt'].forEach(type => { const rows = $$(`tr[data-row="${type}"]`, p); if (rows.length) o.rows[type] = rows.map(tr => Object.fromEntries($$('[data-k]', tr).map(el => [el.dataset.k, el.value]))); });
+    s.panes[t] = o;
+  });
+  return s;
+}
+let state = { sent: {} }, saveTimer;
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); $('#savestate').textContent = 'Saved in this browser at ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '. Share one laptop per team for submitting.'; } catch (e) { } }, 300); }
+function restore() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+  const defaults = { risk: [{}, {}, {}], doc: ['Commercial invoice', 'Packing list', 'Export declaration (EU)', 'Ocean bill of lading (B/L)', 'Air waybill (AWB), urgent lot', 'Proof of origin / preference document', 'Import declaration (destination)', 'Insurance certificate'].map(d => ({ doc: d })), opt: [{}, {}] };
+  state.sent = (s && s.sent) || {};
+  if (s && s.keep) Object.entries(s.keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+  PANES.forEach(p => {
+    const o = s && s.panes && s.panes[p.dataset.tab];
+    if (o) Object.entries(o.fields).forEach(([key, v]) => { const el = k(p, key); if (el && !el.closest('tr[data-row]')) { if (el.type === 'checkbox') el.checked = !!v; else el.value = v; } });
+  });
+  refreshMarketSelects();
+  PANES.forEach(p => {
+    const o = s && s.panes && s.panes[p.dataset.tab];
+    if (o) Object.entries(o.fields).forEach(([key, v]) => { const el = k(p, key); if (el && el.classList.contains('mkt-select')) { refreshMarketSelects(); el.value = v; } });
+  });
+  ['risk', 'doc', 'opt'].forEach(type => {
+    const pane = $(TBODY[type]).closest('.pane'), o = s && s.panes && s.panes[pane.dataset.tab];
+    ((o && o.rows && o.rows[type]) || defaults[type]).forEach(v => addRow(type, v));
+  });
+  if (s && s.active) active = s.active;
+}
+
+// ---------- submit & print ----------
+function showErr(m) { const e = $('#err'); e.textContent = m; e.classList.add('on'); }
+function hideMsg() { $('#err').classList.remove('on'); $('#okmsg').innerHTML = ''; }
+function checkIdentity(full) {
+  const team = $('#team').value, by = $('#by').value.trim(), em = $('#byemail').value.trim();
+  if (!team) return showErr('Choose your team at the top of the page.'), false;
+  if (!full) return true;
+  if (by.length < 3) return showErr('Write the name of the person submitting.'), false;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return showErr('Check the email of the person submitting.'), false;
+  return true;
+}
+async function makePdf(pane, sentText) {
+  const team = $('#team').value;
+  const file = `PVG_261214PVG_${team.replace(/\s+/g, '_')}_Challenge_${active.replace('.', '-')}.pdf`;
+  const meta = { challenge: active, title: pane.dataset.title, team, members: $('#members').value, by: $('#by').value.trim() + ($('#byemail').value.trim() ? ' <' + $('#byemail').value.trim() + '>' : ''), when: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Madrid' }) + ' CET', sent: sentText, file };
+  try { await window.pvgPdf(pane, meta); return file; }
+  catch (err) { console.warn('PDF fallback to print', err); $$('textarea', pane).forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }); $('#printhead').innerHTML = `<p class="eyebrow">Port Virtual Game · Pilot 261214PVG</p><h2>${esc(active + ' ' + pane.dataset.title)}</h2><p class="hint">Team ${esc(team)} · ${esc($('#members').value || '')} · ${new Date().toLocaleString('en-GB')}</p>`; window.print(); return null; }
+}
+$('#submitbtn').onclick = async () => {
+  hideMsg();
+  if (!checkIdentity(true)) return;
+  const team = $('#team').value, by = $('#by').value.trim(), em = $('#byemail').value.trim();
+  const pane = PANES.find(p => p.dataset.tab === active);
+  if (active === '1.1' && $$('#risks tbody tr').filter(tr => k(tr, 'risk').value.trim()).length < 3) return showErr('Add at least three risks before submitting.');
+  if (active === '4.1' && $$('#opts tbody tr').filter(tr => k(tr, 'name').value.trim()).length < 2) return showErr('Compare at least two options before submitting.');
+  const fields = [['Team', team], ['Members', $('#members').value], ['Submitted by', by], ['Email', em], ['Challenge', active + ' ' + pane.dataset.title]].concat(collect(pane));
+  const b = $('#submitbtn'); b.disabled = true; b.textContent = 'Sending…';
+  let sentOk = false, errMsg = '';
+  try { await window.pvgSend({ form: active, website: $('#website').value, fields }); sentOk = true; }
+  catch (err) { errMsg = err && err.message ? err.message : ''; }
+  const hhmm = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  if (sentOk) { state.sent[active] = new Date().toISOString(); save(); drawTabs(); }
+  b.textContent = 'Preparing PDF…';
+  const file = await makePdf(pane, sentOk ? `Sent to the teachers at ${hhmm} CET` : 'Not sent online (connection problem)');
+  b.disabled = false; b.textContent = 'Submit and download PDF';
+  if (sentOk) $('#okmsg').innerHTML = `<div class="ok-msg"><b>Challenge ${active} sent at ${hhmm}.</b> ${file ? `The PDF <b>${esc(file)}</b> is in your Downloads folder.` : 'Save the page as PDF in the print window.'} Now upload it to challenge ${active} in Port Virtual Game. You can submit again before the deadline: the teacher reviews the latest version.</div>`;
+  else showErr(`Your answers could not be sent online${errMsg ? ' (' + errMsg + ')' : ''}, but ${file ? 'the PDF was downloaded' : 'you can save the page as PDF'}. Upload the PDF to Port Virtual Game and tell your teacher; then try “Submit” again.`);
+};
+$('#printbtn').onclick = async () => {
+  hideMsg();
+  if (!checkIdentity(false)) return;
+  const pane = PANES.find(p => p.dataset.tab === active);
+  const b = $('#printbtn'); b.disabled = true; b.textContent = 'Preparing PDF…';
+  const file = await makePdf(pane, state.sent[active] ? 'Sent earlier at ' + new Date(state.sent[active]).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' CET (this PDF may include later changes)' : 'Not submitted online yet');
+  b.disabled = false; b.textContent = 'Download PDF only';
+  if (file) $('#okmsg').innerHTML = `<div class="ok-msg">PDF <b>${esc(file)}</b> downloaded. Remember to also press “Submit and download PDF” so the teachers receive your answers.</div>`;
+};
+
+// ---------- boot ----------
+$('#team').insertAdjacentHTML('beforeend', CFG.TEAMS.map(t => `<option>${t}</option>`).join(''));
+restore();
+$('#team').addEventListener('change', () => {
+  const m = $('#members'), defs = Object.values(CFG.MEMBERS || {}), d = (CFG.MEMBERS || {})[$('#team').value];
+  if (d && (!m.value.trim() || defs.includes(m.value.trim()))) { m.value = d; save(); }
+});
+document.addEventListener('input', e => { if (e.target.matches('[data-k^="m"][data-k$="_name"]')) refreshMarketSelects(); calc(); save(); });
+document.addEventListener('change', () => { calc(); save(); });
+const deep = new URLSearchParams(location.search).get('c'); if (deep && PANES.some(p => p.dataset.tab === deep)) active = deep;
+calc(); showPane();
+</script>
+</body>
+</html>
