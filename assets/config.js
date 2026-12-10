@@ -1,7 +1,7 @@
 // Port Virtual Game pilot 261214PVG – site configuration.
 // After deploying apps-script/Code.gs as a web app, paste its URL below.
 window.PVG_CONFIG = {
-  ENDPOINT: 'PASTE_APPS_SCRIPT_WEB_APP_URL_HERE',
+  ENDPOINT: 'ENDPOINT: 'https://script.google.com/macros/s/AKfycbyURoMkGl932t__bqxqRRKuyU5lpRYVMR884Pz9Xdi2wbaugHfx4bcRqWvLNE11TgVO/exec',',
   PILOT: '261214PVG',
   TEAMS: ['Ambar Team', 'Apricot Team', 'Aqua Team', 'Azure Team', 'Cherry Team', 'Garnet Team', 'Honey Team', 'Lime Team', 'TEST Team'],
   // Members proposed when a team is chosen; students can edit them (teams may change).
